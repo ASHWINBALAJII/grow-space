@@ -319,7 +319,9 @@ for i in range(100):
     x, y = train_loader.next_batch()
     x, y = x.to(device), y.to(device)
     optimizer.zero_grad()
-    logits, loss = model(x, y)
+    device_type = "cuda" if device == "cuda" else "cpu"
+    with torch.autocast(device_type=device_type, dtype=torch.bfloat16):
+        logits, loss = model(x, y)
     loss.backward()
     optimizer.step()
     print(f"step{i}, loss:{loss.item()}")
